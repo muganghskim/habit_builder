@@ -1,0 +1,59 @@
+<!-- 01-habit-builder.html -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Habit Builder Pro (Embed)</title>
+<style>
+:root{--bg:#0f1724;--card:#0b1220;--accent:#6ee7b7}
+html,body{height:100%;margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Arial}
+body{display:grid;place-items:center;background:linear-gradient(180deg,#071026 0%,#071827 100%);color:#e6eef6}
+.card{width:360px;padding:20px;border-radius:12px;background:linear-gradient(135deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));box-shadow:0 8px 30px rgba(2,6,23,0.6)}
+.face{font-size:72px;display:flex;justify-content:center;align-items:center;height:110px}
+.xp{height:12px;background:#0b1220;border-radius:10px;overflow:hidden;margin:10px 0}
+.xp > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),#34d399);transition:width .4s}
+button{width:100%;padding:10px;border-radius:10px;border:none;background:var(--accent);color:#04201a;font-weight:600;cursor:pointer}
+.meta{display:flex;justify-content:space-between;font-size:13px;margin-top:8px;opacity:.9}
+</style>
+</head>
+<body>
+<div class="card">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<strong>Habit Builder</strong>
+<small id="streak">Streak: 0</small>
+</div>
+<div class="face" id="face">🌱</div>
+<div class="xp"><i id="bar"></i></div>
+<button id="btn">Mark Done (+10 XP)</button>
+<div class="meta"><span id="level">Level 1</span><span id="xptext">0 / 100 XP</span></div>
+</div>
+<script>
+const KEY='habit-builder-v1';
+const defaultState={xp:0,streak:0,last:''};
+let state=JSON.parse(localStorage.getItem(KEY)||'null')||defaultState;
+const face=document.getElementById('face'),bar=document.getElementById('bar'),btn=document.getElementById('btn');
+const levelText=document.getElementById('level'),xptext=document.getElementById('xptext'),streak=document.getElementById('streak');
+function save(){localStorage.setItem(KEY,JSON.stringify(state));render();}
+function xpNeeded(l){return 100+ (l-1)*50}
+function render(){
+const lvl=Math.floor(state.xp/100)+1; const need=xpNeeded(lvl);
+const pct=Math.min(100,Math.round((state.xp % need)/need*100));
+bar.style.width=pct+'%';
+levelText.textContent='Level '+lvl;
+xptext.textContent=(state.xp%need)+' / '+need+' XP';
+streak.textContent='Streak: '+state.streak;
+let emoji='🌱'; if(lvl>3) emoji='🌿'; if(lvl>6) emoji='🌳'; if(lvl>10) emoji='✨';
+face.textContent=emoji;
+}
+btn.addEventListener('click',()=>{
+const today=new Date().toISOString().slice(0,10);
+if(state.last===today){alert('오늘 이미 기록했어요!');return}
+state.xp+=10; state.last=today;
+// streak logic
+const yesterday=new Date(Date.now()-86400000).toISOString().slice(0,10);
+state.streak = (state.last===yesterday? state.streak+1 : 1);
+save();
+});
+render();
+</script>
